@@ -95,23 +95,23 @@ export function StepDimension() {
     <div className="pb-24">
       <div className="mx-auto max-w-3xl px-6 py-8">
         {/* Step header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
-              <Users className="h-5 w-5" />
+        <div className="mb-10">
+          <div className="flex items-center gap-4 mb-5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-secondary/10 text-blue-secondary shadow-sm">
+              <Users className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              <p className="text-sm font-semibold text-gold-dark uppercase tracking-widest mb-0.5">
                 Paso 2 de 6
               </p>
-              <h2 className="font-serif text-2xl font-semibold text-foreground">
+              <h2 className="font-serif text-2xl md:text-3xl font-bold text-primary">
                 Dimensión de la empresa
               </h2>
             </div>
           </div>
           
           {state.guidedMode && (
-            <p className="text-muted-foreground leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed text-base pl-16">
               El número de trabajadores determina qué estructura organizacional de SST 
               es obligatoria. Ingresa el total de trabajadores en planilla.
             </p>
@@ -119,27 +119,30 @@ export function StepDimension() {
         </div>
 
         {/* Input */}
-        <div className="space-y-2 mb-8">
-          <Label htmlFor="trabajadores" className="text-sm font-medium">
-            Número total de trabajadores <span className="text-destructive">*</span>
-          </Label>
-          <Input
-            id="trabajadores"
-            type="number"
-            min="1"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Ej: 45"
-            className={cn("max-w-xs text-lg", error ? "border-destructive" : "")}
-          />
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
-          )}
+        <div className="bg-card rounded-2xl border border-border p-8 shadow-sm mb-8">
+          <div className="space-y-2.5 max-w-sm">
+            <Label htmlFor="trabajadores" className="text-sm font-semibold text-foreground">
+              Número total de trabajadores <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="trabajadores"
+              type="number"
+              min="1"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder="Ej: 45"
+              className={cn("h-14 text-xl font-semibold focus-visible:ring-gold", error ? "border-destructive" : "")}
+            />
+            {error && (
+              <p className="text-sm text-destructive font-medium">{error}</p>
+            )}
+          </div>
         </div>
 
         {/* Umbrales visualization */}
         <div className="mb-8">
-          <h3 className="font-medium text-foreground mb-4">
+          <h3 className="font-semibold text-foreground mb-5 flex items-center gap-2">
+            <span className="h-1 w-6 bg-gold rounded-full" />
             Umbrales legales según número de trabajadores
           </h3>
           
@@ -151,45 +154,45 @@ export function StepDimension() {
                 <div
                   key={umbral.id}
                   className={cn(
-                    "rounded-xl border-2 p-5 transition-all",
+                    "rounded-2xl border-2 p-6 transition-all",
                     isSelected 
-                      ? "border-accent bg-accent/5 shadow-sm" 
+                      ? "border-gold bg-gold/5 shadow-md ring-2 ring-gold/20" 
                       : "border-border bg-card"
                   )}
                 >
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center justify-between mb-4">
                     <div>
                       <p className={cn(
-                        "font-mono text-2xl font-bold",
-                        isSelected ? "text-accent-foreground" : "text-foreground"
+                        "font-mono text-3xl font-bold",
+                        isSelected ? "text-primary" : "text-foreground"
                       )}>
                         {umbral.range}
                       </p>
                       <p className="text-sm text-muted-foreground">{umbral.label}</p>
                     </div>
                     {isSelected && (
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gold text-primary shadow-sm">
                         <Check className="h-5 w-5" />
                       </div>
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {umbral.requirements.map((req, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-sm">
+                      <div key={idx} className="flex items-center gap-2.5 text-sm">
                         <div
                           className={cn(
-                            "h-2 w-2 rounded-full",
+                            "h-2.5 w-2.5 rounded-full",
                             req.required ? "bg-success" : "bg-border"
                           )}
                         />
                         <span className={cn(
-                          req.required ? "text-foreground" : "text-muted-foreground"
+                          req.required ? "text-foreground font-medium" : "text-muted-foreground"
                         )}>
                           {req.name}
                         </span>
                         {req.required && (
-                          <span className="text-xs text-success font-medium">Obligatorio</span>
+                          <span className="text-xs text-success font-semibold bg-success/10 px-1.5 py-0.5 rounded">Obligatorio</span>
                         )}
                       </div>
                     ))}
@@ -203,20 +206,23 @@ export function StepDimension() {
         {/* Selected umbral details */}
         {selectedUmbral && state.guidedMode && (
           <ContextualHelp type="observe">
-            <p className="font-medium text-foreground mb-2">
+            <p className="font-semibold text-foreground mb-2">
               Con {state.dimension.numeroTrabajadores} trabajadores, la empresa:
             </p>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {selectedUmbral.requirements
                 .filter(r => r.required)
                 .map((req, idx) => (
-                  <li key={idx}>• Debe contar con {req.name}</li>
+                  <li key={idx} className="flex items-center gap-2">
+                    <span className="text-success">•</span>
+                    Debe contar con {req.name}
+                  </li>
                 ))}
             </ul>
           </ContextualHelp>
         )}
 
-        <ContextualHelp type="warning" className="mt-4">
+        <ContextualHelp type="warning" className="mt-5">
           <p>
             Considera a todos los trabajadores en planilla, incluyendo personal a tiempo parcial. 
             No incluyas practicantes ni personal tercerizado, pero sí personal destacado.

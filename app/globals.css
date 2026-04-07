@@ -4,37 +4,39 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Safety Support Brand Colors */
-  --background: #F7F5F0;
-  --foreground: #083356;
+  /* Safety Support Brand Colors - Premium Corporate */
+  --background: #F8F7F4;
+  --foreground: #0A3A5E;
   --card: #FFFFFF;
-  --card-foreground: #083356;
+  --card-foreground: #0A3A5E;
   --popover: #FFFFFF;
-  --popover-foreground: #083356;
-  --primary: #083356;
+  --popover-foreground: #0A3A5E;
+  --primary: #0A3A5E;
   --primary-foreground: #FFFFFF;
-  --secondary: #1A4872;
+  --secondary: #1B5A8A;
   --secondary-foreground: #FFFFFF;
-  --muted: #F7F5F0;
-  --muted-foreground: #6B7280;
-  --accent: #EDD37F;
-  --accent-foreground: #083356;
-  --destructive: #9A1C1C;
+  --muted: #F2F0EB;
+  --muted-foreground: #5A6978;
+  --accent: #D9B44A;
+  --accent-foreground: #0A3A5E;
+  --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
-  --success: #0A6E3D;
+  --success: #0D7A45;
   --success-foreground: #FFFFFF;
-  --warning: #D4B955;
-  --warning-foreground: #083356;
-  --border: #E5E2DA;
-  --input: #E5E2DA;
-  --ring: #EDD37F;
-  --radius: 0.5rem;
+  --warning: #C9A227;
+  --warning-foreground: #0A3A5E;
+  --border: #E8E5DE;
+  --input: #E8E5DE;
+  --ring: #D9B44A;
+  --radius: 0.625rem;
   
-  /* Custom tokens */
-  --gold: #EDD37F;
-  --gold-secondary: #D4B955;
-  --blue-primary: #083356;
-  --blue-secondary: #1A4872;
+  /* Custom brand tokens */
+  --gold: #D9B44A;
+  --gold-light: #EDD37F;
+  --gold-dark: #B89530;
+  --blue-primary: #0A3A5E;
+  --blue-secondary: #1B5A8A;
+  --blue-light: #2A6F9E;
 }
 
 .dark {
@@ -89,9 +91,11 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-gold: var(--gold);
-  --color-gold-secondary: var(--gold-secondary);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
   --color-blue-primary: var(--blue-primary);
   --color-blue-secondary: var(--blue-secondary);
+  --color-blue-light: var(--blue-light);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -109,19 +113,39 @@
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
   background: var(--muted);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
+}
+
+/* Premium selection color */
+::selection {
+  background-color: var(--gold);
+  color: var(--primary);
+}
+
+/* Smooth transitions */
+* {
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+/* Focus states */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }

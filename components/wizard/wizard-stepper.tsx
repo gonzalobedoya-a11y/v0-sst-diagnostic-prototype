@@ -20,7 +20,7 @@ export function WizardStepper() {
   if (currentStep === 0) return null
 
   return (
-    <div className="border-b border-border bg-card/50">
+    <div className="border-b border-border bg-gradient-to-b from-card to-muted/30">
       <div className="mx-auto max-w-6xl px-6 py-6">
         <nav aria-label="Progreso del diagnóstico">
           <ol className="flex items-center justify-between">
@@ -31,12 +31,12 @@ export function WizardStepper() {
 
               return (
                 <li key={step.id} className="flex items-center flex-1">
-                  <div className="flex flex-col items-center gap-2 flex-1">
+                  <div className="flex flex-col items-center gap-2.5 flex-1">
                     <div
                       className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-medium transition-all",
+                        "flex h-11 w-11 items-center justify-center rounded-full border-2 text-sm font-semibold shadow-sm transition-all",
                         isCompleted && "border-success bg-success text-success-foreground",
-                        isCurrent && "border-accent bg-accent text-accent-foreground",
+                        isCurrent && "border-gold bg-gold text-primary ring-4 ring-gold/20",
                         !isCompleted && !isCurrent && "border-border bg-card text-muted-foreground"
                       )}
                     >
@@ -49,16 +49,16 @@ export function WizardStepper() {
                     <div className="text-center">
                       <p
                         className={cn(
-                          "text-sm font-medium hidden sm:block",
-                          isCurrent ? "text-foreground" : "text-muted-foreground"
+                          "text-sm font-medium hidden sm:block transition-colors",
+                          isCurrent ? "text-primary" : isCompleted ? "text-success" : "text-muted-foreground"
                         )}
                       >
                         {step.name}
                       </p>
                       <p
                         className={cn(
-                          "text-xs sm:hidden",
-                          isCurrent ? "text-foreground" : "text-muted-foreground"
+                          "text-xs sm:hidden transition-colors",
+                          isCurrent ? "text-primary font-medium" : isCompleted ? "text-success" : "text-muted-foreground"
                         )}
                       >
                         {step.shortName}
@@ -68,7 +68,7 @@ export function WizardStepper() {
                   {index < steps.length - 1 && (
                     <div
                       className={cn(
-                        "h-0.5 flex-1 mx-2 transition-colors",
+                        "h-0.5 flex-1 mx-3 rounded-full transition-colors",
                         currentStep > stepNumber ? "bg-success" : "bg-border"
                       )}
                     />

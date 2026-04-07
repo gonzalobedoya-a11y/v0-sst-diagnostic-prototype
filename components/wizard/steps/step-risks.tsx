@@ -52,23 +52,23 @@ export function StepRisks() {
     <div className="pb-24">
       <div className="mx-auto max-w-3xl px-6 py-8">
         {/* Step header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
-              <AlertTriangle className="h-5 w-5" />
+        <div className="mb-10">
+          <div className="flex items-center gap-4 mb-5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive shadow-sm">
+              <AlertTriangle className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              <p className="text-sm font-semibold text-gold-dark uppercase tracking-widest mb-0.5">
                 Paso 4 de 6
               </p>
-              <h2 className="font-serif text-2xl font-semibold text-foreground">
-                Actividades de riesgo que realiza la empresa
+              <h2 className="font-serif text-2xl md:text-3xl font-bold text-primary">
+                Actividades de riesgo
               </h2>
             </div>
           </div>
           
           {state.guidedMode && (
-            <p className="text-muted-foreground leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed text-base pl-16">
               Identifica qué actividades de riesgo específicas realiza la empresa. 
               Cada actividad marcada activará documentación y controles adicionales.
             </p>
@@ -76,15 +76,15 @@ export function StepRisks() {
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg text-destructive text-sm">
+          <div className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive text-sm font-medium">
             {error}
           </div>
         )}
 
         {/* Summary badge */}
         {activeRisksCount > 0 && (
-          <div className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/20 text-accent-foreground text-sm font-medium">
-            <AlertTriangle className="h-4 w-4" />
+          <div className="mb-6 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gold/15 text-primary text-sm font-semibold border border-gold/30">
+            <AlertTriangle className="h-4 w-4 text-gold-dark" />
             {activeRisksCount} {activeRisksCount === 1 ? 'actividad de riesgo identificada' : 'actividades de riesgo identificadas'}
           </div>
         )}
@@ -98,9 +98,9 @@ export function StepRisks() {
               <div
                 key={activity.id}
                 className={cn(
-                  "rounded-xl border-2 overflow-hidden transition-all",
+                  "rounded-2xl border-2 overflow-hidden transition-all",
                   activity.value === "si" 
-                    ? "border-accent bg-accent/5" 
+                    ? "border-gold bg-gold/5 shadow-md ring-2 ring-gold/20" 
                     : activity.value === "no"
                     ? "border-border bg-card"
                     : "border-border bg-card"
@@ -111,7 +111,7 @@ export function StepRisks() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <h4 className="font-semibold text-foreground">
+                        <h4 className="font-semibold text-foreground text-base">
                           {activity.name}
                         </h4>
                         {!state.guidedMode && (
@@ -142,27 +142,27 @@ export function StepRisks() {
                         type="button"
                         onClick={() => handleActivityChange(activity.id, "si")}
                         className={cn(
-                          "flex items-center gap-2 px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all",
+                          "flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all",
                           activity.value === "si"
-                            ? "border-success bg-success text-success-foreground"
-                            : "border-border bg-card text-muted-foreground hover:border-success/50"
+                            ? "border-success bg-success text-success-foreground shadow-sm"
+                            : "border-border bg-card text-muted-foreground hover:border-success/50 hover:bg-success/5"
                         )}
                       >
                         <Check className="h-4 w-4" />
-                        Sí utiliza
+                        <span className="hidden sm:inline">Sí utiliza</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleActivityChange(activity.id, "no")}
                         className={cn(
-                          "flex items-center gap-2 px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all",
+                          "flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all",
                           activity.value === "no"
                             ? "border-muted-foreground bg-muted text-foreground"
-                            : "border-border bg-card text-muted-foreground hover:border-muted-foreground/50"
+                            : "border-border bg-card text-muted-foreground hover:border-muted-foreground/50 hover:bg-muted/50"
                         )}
                       >
                         <X className="h-4 w-4" />
-                        No utiliza
+                        <span className="hidden sm:inline">No utiliza</span>
                       </button>
                     </div>
                   </div>
@@ -170,16 +170,16 @@ export function StepRisks() {
                   {/* Expanded content */}
                   {isExpanded && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-border">
-                      <div className="bg-secondary/5 rounded-lg p-4">
-                        <p className="text-xs font-medium text-secondary uppercase tracking-wide mb-1">
+                      <div className="bg-blue-secondary/5 rounded-xl p-4">
+                        <p className="text-xs font-semibold text-blue-secondary uppercase tracking-wide mb-1.5">
                           Ejemplo
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {activity.example}
                         </p>
                       </div>
-                      <div className="bg-destructive/5 rounded-lg p-4">
-                        <p className="text-xs font-medium text-destructive uppercase tracking-wide mb-1">
+                      <div className="bg-destructive/5 rounded-xl p-4">
+                        <p className="text-xs font-semibold text-destructive uppercase tracking-wide mb-1.5">
                           Error común
                         </p>
                         <p className="text-sm text-muted-foreground">
@@ -201,11 +201,11 @@ export function StepRisks() {
             variant={noneSelected ? "default" : "outline"}
             onClick={handleNoneSelected}
             className={cn(
-              "w-full justify-center gap-2 py-6",
-              noneSelected && "bg-muted text-foreground"
+              "w-full justify-center gap-2 py-6 rounded-xl text-base font-semibold",
+              noneSelected && "bg-muted text-foreground border-2 border-muted-foreground"
             )}
           >
-            <Minus className="h-4 w-4" />
+            <Minus className="h-5 w-5" />
             Ninguna de las anteriores aplica a esta empresa
           </Button>
         </div>

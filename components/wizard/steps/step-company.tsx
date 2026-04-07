@@ -53,23 +53,23 @@ export function StepCompany() {
     <div className="pb-24">
       <div className="mx-auto max-w-2xl px-6 py-8">
         {/* Step header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
-              <Building2 className="h-5 w-5" />
+        <div className="mb-10">
+          <div className="flex items-center gap-4 mb-5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-secondary/10 text-blue-secondary shadow-sm">
+              <Building2 className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              <p className="text-sm font-semibold text-gold-dark uppercase tracking-widest mb-0.5">
                 Paso 1 de 6
               </p>
-              <h2 className="font-serif text-2xl font-semibold text-foreground">
+              <h2 className="font-serif text-2xl md:text-3xl font-bold text-primary">
                 Identificación de la empresa
               </h2>
             </div>
           </div>
           
           {state.guidedMode && (
-            <p className="text-muted-foreground leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed text-base pl-16">
               Ingresa los datos básicos de la empresa que será evaluada. Esta información 
               nos ayudará a personalizar el diagnóstico según su ubicación y actividad.
             </p>
@@ -77,11 +77,11 @@ export function StepCompany() {
         </div>
 
         {/* Form */}
-        <div className="space-y-6">
+        <div className="space-y-7 bg-card rounded-2xl border border-border p-8 shadow-sm">
           {/* Razón Social */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <Label htmlFor="razonSocial" className="text-sm font-medium">
+              <Label htmlFor="razonSocial" className="text-sm font-semibold text-foreground">
                 Razón social <span className="text-destructive">*</span>
               </Label>
               <HelpTooltip content="Nombre legal completo de la empresa según SUNAT" />
@@ -91,17 +91,17 @@ export function StepCompany() {
               value={state.company.razonSocial}
               onChange={(e) => updateCompany({ razonSocial: e.target.value })}
               placeholder="Ej: CONSTRUCTORA LOS ANDES S.A.C."
-              className={errors.razonSocial ? "border-destructive" : ""}
+              className={`h-12 text-base ${errors.razonSocial ? "border-destructive focus-visible:ring-destructive" : "focus-visible:ring-gold"}`}
             />
             {errors.razonSocial && (
-              <p className="text-sm text-destructive">{errors.razonSocial}</p>
+              <p className="text-sm text-destructive font-medium">{errors.razonSocial}</p>
             )}
           </div>
 
           {/* RUC */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <Label htmlFor="ruc" className="text-sm font-medium">
+              <Label htmlFor="ruc" className="text-sm font-semibold text-foreground">
                 RUC <span className="text-destructive">*</span>
               </Label>
               <HelpTooltip content="Registro Único de Contribuyente de 11 dígitos" />
@@ -112,17 +112,17 @@ export function StepCompany() {
               onChange={(e) => updateCompany({ ruc: e.target.value.replace(/\D/g, '').slice(0, 11) })}
               placeholder="20123456789"
               maxLength={11}
-              className={errors.ruc ? "border-destructive" : ""}
+              className={`h-12 text-base font-mono tracking-wider ${errors.ruc ? "border-destructive focus-visible:ring-destructive" : "focus-visible:ring-gold"}`}
             />
             {errors.ruc && (
-              <p className="text-sm text-destructive">{errors.ruc}</p>
+              <p className="text-sm text-destructive font-medium">{errors.ruc}</p>
             )}
           </div>
 
           {/* Departamento */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <Label htmlFor="departamento" className="text-sm font-medium">
+              <Label htmlFor="departamento" className="text-sm font-semibold text-foreground">
                 Departamento <span className="text-destructive">*</span>
               </Label>
               <HelpTooltip content="Ubicación principal del centro de trabajo" />
@@ -131,7 +131,7 @@ export function StepCompany() {
               value={state.company.departamento}
               onValueChange={(value) => updateCompany({ departamento: value })}
             >
-              <SelectTrigger className={errors.departamento ? "border-destructive" : ""}>
+              <SelectTrigger className={`h-12 text-base ${errors.departamento ? "border-destructive" : ""}`}>
                 <SelectValue placeholder="Selecciona un departamento" />
               </SelectTrigger>
               <SelectContent>
@@ -143,14 +143,14 @@ export function StepCompany() {
               </SelectContent>
             </Select>
             {errors.departamento && (
-              <p className="text-sm text-destructive">{errors.departamento}</p>
+              <p className="text-sm text-destructive font-medium">{errors.departamento}</p>
             )}
           </div>
 
           {/* Actividad Principal */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <Label htmlFor="actividadPrincipal" className="text-sm font-medium">
+              <Label htmlFor="actividadPrincipal" className="text-sm font-semibold text-foreground">
                 Actividad principal <span className="text-destructive">*</span>
               </Label>
               <HelpTooltip content="Describe brevemente a qué se dedica la empresa" />
@@ -160,18 +160,18 @@ export function StepCompany() {
               value={state.company.actividadPrincipal}
               onChange={(e) => updateCompany({ actividadPrincipal: e.target.value })}
               placeholder="Ej: Construcción de edificaciones residenciales"
-              className={errors.actividadPrincipal ? "border-destructive" : ""}
+              className={`h-12 text-base ${errors.actividadPrincipal ? "border-destructive focus-visible:ring-destructive" : "focus-visible:ring-gold"}`}
             />
             {errors.actividadPrincipal && (
-              <p className="text-sm text-destructive">{errors.actividadPrincipal}</p>
+              <p className="text-sm text-destructive font-medium">{errors.actividadPrincipal}</p>
             )}
           </div>
 
           {/* Nombre Comercial (opcional) */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
               <Label htmlFor="nombreComercial" className="text-sm font-medium text-muted-foreground">
-                Nombre comercial <span className="text-muted-foreground text-xs">(opcional)</span>
+                Nombre comercial <span className="text-xs">(opcional)</span>
               </Label>
             </div>
             <Input
@@ -179,17 +179,18 @@ export function StepCompany() {
               value={state.company.nombreComercial}
               onChange={(e) => updateCompany({ nombreComercial: e.target.value })}
               placeholder="Ej: Grupo Andes"
+              className="h-12 text-base focus-visible:ring-gold"
             />
           </div>
-
-          {/* Contextual Help */}
-          <ContextualHelp type="tip" className="mt-8">
-            <p>
-              Puedes encontrar la razón social y el RUC exactos en la ficha RUC de SUNAT 
-              o en cualquier comprobante de pago de la empresa.
-            </p>
-          </ContextualHelp>
         </div>
+
+        {/* Contextual Help */}
+        <ContextualHelp type="tip" className="mt-8">
+          <p>
+            Puedes encontrar la razón social y el RUC exactos en la ficha RUC de SUNAT 
+            o en cualquier comprobante de pago de la empresa.
+          </p>
+        </ContextualHelp>
       </div>
 
       <WizardNavigation onNext={validate} />
