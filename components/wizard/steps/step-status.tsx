@@ -48,150 +48,168 @@ const statusItems = [
 ]
 
 export function StepStatus() {
-  const { state, updateExistingImplementation, generateDiagnostic, nextStep, prevStep } = useWizard()
+  const { state, updateExistingImplementation, generateDiagnostic } = useWizard()
   const { existingImplementation, guidedMode } = state
 
-  const handleNext = () => {
+  const validate = () => {
+    // Generate diagnostic before moving to results
     generateDiagnostic()
-    nextStep()
+    return true
   }
 
   return (
-    <div className="space-y-8">
-      {/* Step Header */}
-      <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-gold/10 text-gold-dark rounded-full text-sm font-medium">
-          <span>Paso 5 de 6</span>
-        </div>
-        <h2 className="text-3xl font-serif font-semibold text-primary tracking-tight">
-          Estado Actual de Implementacion
-        </h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-          Indique que elementos de SST tiene actualmente implementados en su empresa
-        </p>
-      </div>
-
-      {guidedMode && (
-        <ContextualHelp
-          type="tip"
-          title="Por que es importante"
-          message="Conocer su estado actual nos permite identificar las brechas criticas y priorizar las acciones de implementacion segun su nivel de riesgo."
-        />
-      )}
-
-      {/* Status Items */}
-      <div className="space-y-6">
-        {statusItems.map((item) => {
-          const Icon = item.icon
-          const currentValue = existingImplementation[item.key]
-          
-          return (
-            <div
-              key={item.key}
-              className="bg-card rounded-2xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow"
-            >
-              <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-                {/* Item Info */}
-                <div className="flex-1 space-y-3">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-6 h-6 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-primary">
-                        {item.title}
-                      </h3>
-                      <p className="text-muted-foreground mt-1">
-                        {item.description}
-                      </p>
-                      {guidedMode && (
-                        <div className="flex flex-wrap gap-3 mt-3">
-                          <span className="inline-flex items-center px-2.5 py-1 bg-blue-secondary/10 text-blue-secondary rounded-md text-xs font-mono">
-                            {item.legalRef}
-                          </span>
-                          <span className="text-xs text-muted-foreground italic">
-                            {item.note}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Options */}
-                <div className="flex gap-3 lg:flex-shrink-0">
-                  {statusOptions.map((option) => {
-                    const OptionIcon = option.icon
-                    const isSelected = currentValue === option.value
-                    
-                    return (
-                      <button
-                        key={option.value}
-                        onClick={() => updateExistingImplementation({ [item.key]: option.value })}
-                        className={cn(
-                          "flex flex-col items-center justify-center px-4 py-3 rounded-xl border-2 transition-all min-w-[90px]",
-                          isSelected
-                            ? option.color
-                            : "border-border bg-card hover:border-muted-foreground/30 hover:bg-muted/50"
-                        )}
-                      >
-                        <OptionIcon className={cn(
-                          "w-5 h-5 mb-1.5",
-                          isSelected ? "" : "text-muted-foreground"
-                        )} />
-                        <span className={cn(
-                          "text-sm font-medium",
-                          isSelected ? "" : "text-muted-foreground"
-                        )}>
-                          {option.label}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+    <div className="pb-24">
+      <div className="mx-auto max-w-3xl px-6 py-8">
+        {/* Step Header */}
+        <div className="mb-10">
+          <div className="flex items-center gap-4 mb-5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-secondary/10 text-blue-secondary shadow-sm">
+              <ClipboardList className="h-6 w-6" />
             </div>
-          )
-        })}
-      </div>
+            <div>
+              <p className="text-sm font-semibold text-gold-dark uppercase tracking-widest mb-0.5">
+                Paso 5 de 6
+              </p>
+              <h2 className="font-serif text-2xl md:text-3xl font-bold text-primary">
+                Estado actual de implementacion
+              </h2>
+            </div>
+          </div>
+          
+          {guidedMode && (
+            <p className="text-muted-foreground leading-relaxed text-base pl-16">
+              Indique que elementos de SST tiene actualmente implementados en su empresa.
+              Esta informacion nos permite identificar las brechas criticas.
+            </p>
+          )}
+        </div>
 
-      {/* Summary */}
-      <div className="bg-muted/50 rounded-2xl border border-border p-6">
-        <h4 className="font-semibold text-primary mb-4">Resumen de respuestas</h4>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {guidedMode && (
+          <ContextualHelp type="tip" className="mb-8">
+            <p className="font-semibold mb-1">Por que es importante</p>
+            <p>
+              Conocer su estado actual nos permite identificar las brechas criticas y 
+              priorizar las acciones de implementacion segun su nivel de riesgo.
+            </p>
+          </ContextualHelp>
+        )}
+
+        {/* Status Items */}
+        <div className="space-y-6">
           {statusItems.map((item) => {
-            const value = existingImplementation[item.key]
-            const option = statusOptions.find(o => o.value === value)
-            const OptionIcon = option?.icon || HelpCircle
+            const Icon = item.icon
+            const currentValue = existingImplementation[item.key]
             
             return (
-              <div key={item.key} className="text-center">
-                <div className={cn(
-                  "w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center",
-                  value === "si" ? "bg-success/20 text-success" :
-                  value === "no" ? "bg-destructive/20 text-destructive" :
-                  "bg-muted text-muted-foreground"
-                )}>
-                  <OptionIcon className="w-5 h-5" />
+              <div
+                key={item.key}
+                className="bg-card rounded-2xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow"
+              >
+                <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+                  {/* Item Info */}
+                  <div className="flex-1 space-y-3">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center flex-shrink-0">
+                        <Icon className="w-6 h-6 text-primary" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-primary">
+                          {item.title}
+                        </h3>
+                        <p className="text-muted-foreground mt-1">
+                          {item.description}
+                        </p>
+                        {guidedMode && (
+                          <div className="flex flex-wrap gap-3 mt-3">
+                            <span className="inline-flex items-center px-2.5 py-1 bg-blue-secondary/10 text-blue-secondary rounded-md text-xs font-mono">
+                              {item.legalRef}
+                            </span>
+                            <span className="text-xs text-muted-foreground italic">
+                              {item.note}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Options */}
+                  <div className="flex gap-3 lg:flex-shrink-0">
+                    {statusOptions.map((option) => {
+                      const OptionIcon = option.icon
+                      const isSelected = currentValue === option.value
+                      
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          onClick={() => updateExistingImplementation({ [item.key]: option.value })}
+                          className={cn(
+                            "flex flex-col items-center justify-center px-4 py-3 rounded-xl border-2 transition-all min-w-[90px]",
+                            isSelected
+                              ? option.color
+                              : "border-border bg-card hover:border-muted-foreground/30 hover:bg-muted/50"
+                          )}
+                        >
+                          <OptionIcon className={cn(
+                            "w-5 h-5 mb-1.5",
+                            isSelected ? "" : "text-muted-foreground"
+                          )} />
+                          <span className={cn(
+                            "text-sm font-medium",
+                            isSelected ? "" : "text-muted-foreground"
+                          )}>
+                            {option.label}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground line-clamp-2">{item.title}</p>
               </div>
             )
           })}
         </div>
+
+        {/* Summary */}
+        <div className="bg-muted/50 rounded-2xl border border-border p-6 mt-8">
+          <h4 className="font-semibold text-primary mb-4">Resumen de respuestas</h4>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {statusItems.map((item) => {
+              const value = existingImplementation[item.key]
+              const option = statusOptions.find(o => o.value === value)
+              const OptionIcon = option?.icon || HelpCircle
+              
+              return (
+                <div key={item.key} className="text-center">
+                  <div className={cn(
+                    "w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center",
+                    value === "si" ? "bg-success/20 text-success" :
+                    value === "no" ? "bg-destructive/20 text-destructive" :
+                    "bg-muted text-muted-foreground"
+                  )}>
+                    <OptionIcon className="w-5 h-5" />
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{item.title}</p>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {guidedMode && (
+          <ContextualHelp type="warning" className="mt-6">
+            <p className="font-semibold mb-1">Siguiente paso</p>
+            <p>
+              Al continuar, generaremos su diagnostico personalizado con los documentos 
+              requeridos, reglas aplicables y brechas criticas identificadas.
+            </p>
+          </ContextualHelp>
+        )}
       </div>
 
-      {guidedMode && (
-        <ContextualHelp
-          type="warning"
-          title="Siguiente paso"
-          message="Al continuar, generaremos su diagnostico personalizado con los documentos requeridos, reglas aplicables y brechas criticas identificadas."
-        />
-      )}
-
       <WizardNavigation
-        onNext={handleNext}
-        onPrev={prevStep}
+        onNext={validate}
         nextLabel="Generar Diagnostico"
       />
     </div>

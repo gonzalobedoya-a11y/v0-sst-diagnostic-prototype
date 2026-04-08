@@ -25,34 +25,55 @@ const departamentos = [
 
 export function StepCompany() {
   const { state, updateCompany } = useWizard()
+
+  const [form, setForm] = useState({
+    razonSocial: state.company.razonSocial,
+    ruc: state.company.ruc,
+    departamento: state.company.departamento,
+    actividadPrincipal: state.company.actividadPrincipal,
+    nombreComercial: state.company.nombreComercial ?? "",
+  })
+
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const handleChange = (field: string, value: string) => {
+    setForm(prev => ({ ...prev, [field]: value }))
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: "" }))
+    }
+  }
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
-    
-    if (!state.company.razonSocial.trim()) {
+
+    if (!form.razonSocial.trim()) {
       newErrors.razonSocial = "La razón social es obligatoria"
     }
-    if (!state.company.ruc.trim()) {
+    if (!form.ruc.trim()) {
       newErrors.ruc = "El RUC es obligatorio"
-    } else if (!/^\d{11}$/.test(state.company.ruc)) {
+    } else if (!/^\d{11}$/.test(form.ruc)) {
       newErrors.ruc = "El RUC debe tener 11 dígitos"
     }
-    if (!state.company.departamento) {
+    if (!form.departamento) {
       newErrors.departamento = "Selecciona un departamento"
     }
-    if (!state.company.actividadPrincipal.trim()) {
+    if (!form.actividadPrincipal.trim()) {
       newErrors.actividadPrincipal = "La actividad principal es obligatoria"
     }
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+
+    if (Object.keys(newErrors).length === 0) {
+      updateCompany(form)
+      return true
+    }
+
+    return false
   }
 
   return (
     <div className="pb-24">
       <div className="mx-auto max-w-2xl px-6 py-8">
-        {/* Step header */}
         <div className="mb-10">
           <div className="flex items-center gap-4 mb-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-secondary/10 text-blue-secondary shadow-sm">
@@ -67,16 +88,15 @@ export function StepCompany() {
               </h2>
             </div>
           </div>
-          
+
           {state.guidedMode && (
             <p className="text-muted-foreground leading-relaxed text-base pl-16">
-              Ingresa los datos básicos de la empresa que será evaluada. Esta información 
+              Ingresa los datos básicos de la empresa que será evaluada. Esta información
               nos ayudará a personalizar el diagnóstico según su ubicación y actividad.
             </p>
           )}
         </div>
 
-        {/* Form */}
         <div className="space-y-7 bg-card rounded-2xl border border-border p-8 shadow-sm">
           {/* Razón Social */}
           <div className="space-y-2.5">
@@ -88,8 +108,8 @@ export function StepCompany() {
             </div>
             <Input
               id="razonSocial"
-              value={state.company.razonSocial}
-              onChange={(e) => updateCompany({ razonSocial: e.target.value })}
+              value={form.razonSocial}
+              onChange={(e) => handleChange("razonSocial", e.target.value)}
               placeholder="Ej: CONSTRUCTORA LOS ANDES S.A.C."
               className={`h-12 text-base ${errors.razonSocial ? "border-destructive focus-visible:ring-destructive" : "focus-visible:ring-gold"}`}
             />
@@ -108,8 +128,8 @@ export function StepCompany() {
             </div>
             <Input
               id="ruc"
-              value={state.company.ruc}
-              onChange={(e) => updateCompany({ ruc: e.target.value.replace(/\D/g, '').slice(0, 11) })}
+              value={form.ruc}
+              onChange={(e) => handleChange("ruc", e.target.value.replace(/\D/g, "").slice(0, 11))}
               placeholder="20123456789"
               maxLength={11}
               className={`h-12 text-base font-mono tracking-wider ${errors.ruc ? "border-destructive focus-visible:ring-destructive" : "focus-visible:ring-gold"}`}
@@ -128,8 +148,8 @@ export function StepCompany() {
               <HelpTooltip content="Ubicación principal del centro de trabajo" />
             </div>
             <Select
-              value={state.company.departamento}
-              onValueChange={(value) => updateCompany({ departamento: value })}
+              value={form.departamento}
+              onValueChange={(value) => handleChange("departamento", value)}
             >
               <SelectTrigger className={`h-12 text-base ${errors.departamento ? "border-destructive" : ""}`}>
                 <SelectValue placeholder="Selecciona un departamento" />
@@ -157,8 +177,8 @@ export function StepCompany() {
             </div>
             <Input
               id="actividadPrincipal"
-              value={state.company.actividadPrincipal}
-              onChange={(e) => updateCompany({ actividadPrincipal: e.target.value })}
+              value={form.actividadPrincipal}
+              onChange={(e) => handleChange("actividadPrincipal", e.target.value)}
               placeholder="Ej: Construcción de edificaciones residenciales"
               className={`h-12 text-base ${errors.actividadPrincipal ? "border-destructive focus-visible:ring-destructive" : "focus-visible:ring-gold"}`}
             />
@@ -176,18 +196,17 @@ export function StepCompany() {
             </div>
             <Input
               id="nombreComercial"
-              value={state.company.nombreComercial}
-              onChange={(e) => updateCompany({ nombreComercial: e.target.value })}
+              value={form.nombreComercial}
+              onChange={(e) => handleChange("nombreComercial", e.target.value)}
               placeholder="Ej: Grupo Andes"
               className="h-12 text-base focus-visible:ring-gold"
             />
           </div>
         </div>
 
-        {/* Contextual Help */}
         <ContextualHelp type="tip" className="mt-8">
           <p>
-            Puedes encontrar la razón social y el RUC exactos en la ficha RUC de SUNAT 
+            Puedes encontrar la razón social y el RUC exactos en la ficha RUC de SUNAT
             o en cualquier comprobante de pago de la empresa.
           </p>
         </ContextualHelp>

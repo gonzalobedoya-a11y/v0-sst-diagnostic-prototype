@@ -8,8 +8,46 @@ import { cn } from "@/lib/utils"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 
+const riskActivityData: Record<string, { description: string; example: string; commonError: string }> = {
+  altura: {
+    description: "Cualquier trabajo realizado a mas de 1.80 metros de altura respecto al piso.",
+    example: "Trabajos en techos, andamios, escaleras, plataformas elevadas.",
+    commonError: "No considerar trabajos en escaleras o taburetes como trabajo en altura."
+  },
+  caliente: {
+    description: "Operaciones que generan chispas, llamas o calor intenso.",
+    example: "Soldadura electrica, corte con soplete, esmerilado.",
+    commonError: "No contar con extintores cerca del area de trabajo."
+  },
+  confinados: {
+    description: "Espacios con acceso restringido, ventilacion limitada y no disenados para ocupacion continua.",
+    example: "Tanques, cisternas, pozos, silos, tuberias.",
+    commonError: "No realizar monitoreo atmosferico antes del ingreso."
+  },
+  electrico: {
+    description: "Trabajos en instalaciones electricas o cercanos a fuentes de energia.",
+    example: "Mantenimiento de tableros, cableado, subestaciones.",
+    commonError: "No bloquear y etiquetar (LOTO) antes de intervenir."
+  },
+  quimicos: {
+    description: "Uso, almacenamiento o transporte de sustancias quimicas peligrosas.",
+    example: "Solventes, acidos, bases, combustibles, pinturas industriales.",
+    commonError: "No contar con hojas de seguridad (MSDS) actualizadas."
+  },
+  ruido: {
+    description: "Exposicion a niveles de ruido superiores a 85 decibeles durante la jornada.",
+    example: "Uso de maquinaria pesada, compresores, equipos de corte.",
+    commonError: "No proporcionar proteccion auditiva adecuada."
+  },
+  polvo: {
+    description: "Exposicion a particulas en suspension que puedan afectar las vias respiratorias.",
+    example: "Lijado, pulido, trabajo con cemento, mineria.",
+    commonError: "No usar mascarillas con el filtro apropiado."
+  }
+}
+
 export function StepRisks() {
-  const { state, updateRiskActivity, setAllRiskActivitiesNo } = useWizard()
+  const { state, updateRiskActivity } = useWizard()
   const [error, setError] = useState<string | null>(null)
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set())
   const [noneSelected, setNoneSelected] = useState(false)
@@ -28,16 +66,20 @@ export function StepRisks() {
 
   const handleNoneSelected = () => {
     setNoneSelected(true)
-    setAllRiskActivitiesNo()
+    // Set all activities to "no"
+    state.riskActivities.forEach(activity => {
+      updateRiskActivity(activity.id, "no")
+    })
   }
 
   const handleActivityChange = (id: string, value: "si" | "no") => {
     setNoneSelected(false)
     updateRiskActivity(id, value)
+    if (error) setError(null)
   }
 
   const validate = () => {
-    const allAnswered = state.riskActivities.every(a => a.value !== null)
+    const allAnswered = state.riskActivities.every(a => a.value === "si" || a.value === "no")
     if (!allAnswered && !noneSelected) {
       setError("Responde todas las actividades de riesgo o selecciona 'Ninguna aplica'")
       return false
@@ -69,8 +111,8 @@ export function StepRisks() {
           
           {state.guidedMode && (
             <p className="text-muted-foreground leading-relaxed text-base pl-16">
-              Identifica qué actividades de riesgo específicas realiza la empresa. 
-              Cada actividad marcada activará documentación y controles adicionales.
+              Identifica que actividades de riesgo especificas realiza la empresa. 
+              Cada actividad marcada activara documentacion y controles adicionales.
             </p>
           )}
         </div>
@@ -93,6 +135,7 @@ export function StepRisks() {
         <div className="space-y-4 mb-8">
           {state.riskActivities.map((activity) => {
             const isExpanded = expandedCards.has(activity.id) || state.guidedMode
+            const data = riskActivityData[activity.id]
             
             return (
               <div
@@ -129,9 +172,9 @@ export function StepRisks() {
                         )}
                       </div>
                       
-                      {isExpanded && (
+                      {isExpanded && data && (
                         <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                          {activity.description}
+                          {data.description}
                         </p>
                       )}
                     </div>
@@ -149,7 +192,7 @@ export function StepRisks() {
                         )}
                       >
                         <Check className="h-4 w-4" />
-                        <span className="hidden sm:inline">Sí utiliza</span>
+                        <span className="hidden sm:inline">Si</span>
                       </button>
                       <button
                         type="button"
@@ -162,28 +205,28 @@ export function StepRisks() {
                         )}
                       >
                         <X className="h-4 w-4" />
-                        <span className="hidden sm:inline">No utiliza</span>
+                        <span className="hidden sm:inline">No</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Expanded content */}
-                  {isExpanded && (
+                  {isExpanded && data && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-border">
                       <div className="bg-blue-secondary/5 rounded-xl p-4">
                         <p className="text-xs font-semibold text-blue-secondary uppercase tracking-wide mb-1.5">
                           Ejemplo
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {activity.example}
+                          {data.example}
                         </p>
                       </div>
                       <div className="bg-destructive/5 rounded-xl p-4">
                         <p className="text-xs font-semibold text-destructive uppercase tracking-wide mb-1.5">
-                          Error común
+                          Error comun
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {activity.commonError}
+                          {data.commonError}
                         </p>
                       </div>
                     </div>
@@ -213,7 +256,7 @@ export function StepRisks() {
         <ContextualHelp type="observe">
           <p>
             Pregunta directamente al responsable de operaciones o realiza una visita 
-            de reconocimiento para verificar qué actividades se realizan efectivamente.
+            de reconocimiento para verificar que actividades se realizan efectivamente.
           </p>
         </ContextualHelp>
       </div>

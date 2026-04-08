@@ -31,7 +31,7 @@ export function WizardNavigation({
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-card/95 backdrop-blur-sm z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+    <div className="sticky bottom-0 left-0 right-0 border-t border-border bg-card/95 backdrop-blur-sm z-10 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
       <div className="mx-auto max-w-6xl px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">

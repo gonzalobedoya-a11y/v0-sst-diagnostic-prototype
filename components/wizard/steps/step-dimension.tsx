@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Users, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 
 const umbrales = [
   {
@@ -16,10 +16,10 @@ const umbrales = [
     label: "Menos de 20 trabajadores",
     requirements: [
       { name: "Supervisor SST", required: true },
-      { name: "Comité SST", required: false },
+      { name: "Comite SST", required: false },
       { name: "RISST", required: false },
-      { name: "Auditoría obligatoria", required: false },
-      { name: "Médico ocupacional", required: false }
+      { name: "Auditoria obligatoria", required: false },
+      { name: "Medico ocupacional", required: false }
     ]
   },
   {
@@ -28,10 +28,10 @@ const umbrales = [
     label: "20 a 49 trabajadores",
     requirements: [
       { name: "Supervisor SST", required: false },
-      { name: "Comité SST", required: true },
+      { name: "Comite SST", required: true },
       { name: "RISST", required: true },
-      { name: "Auditoría obligatoria", required: false },
-      { name: "Médico ocupacional", required: false }
+      { name: "Auditoria obligatoria", required: false },
+      { name: "Medico ocupacional", required: false }
     ]
   },
   {
@@ -40,22 +40,22 @@ const umbrales = [
     label: "50 a 99 trabajadores",
     requirements: [
       { name: "Supervisor SST", required: false },
-      { name: "Comité SST", required: true },
+      { name: "Comite SST", required: true },
       { name: "RISST", required: true },
-      { name: "Auditoría obligatoria", required: false },
-      { name: "Médico ocupacional", required: true }
+      { name: "Auditoria obligatoria", required: false },
+      { name: "Medico ocupacional", required: true }
     ]
   },
   {
     id: "100mas",
     range: "100+",
-    label: "100 o más trabajadores",
+    label: "100 o mas trabajadores",
     requirements: [
       { name: "Supervisor SST", required: false },
-      { name: "Comité SST", required: true },
+      { name: "Comite SST", required: true },
       { name: "RISST", required: true },
-      { name: "Auditoría obligatoria", required: true },
-      { name: "Médico ocupacional", required: true }
+      { name: "Auditoria obligatoria", required: true },
+      { name: "Medico ocupacional", required: true }
     ]
   }
 ]
@@ -63,33 +63,41 @@ const umbrales = [
 export function StepDimension() {
   const { state, updateDimension } = useWizard()
   const [error, setError] = useState<string | null>(null)
-  const [inputValue, setInputValue] = useState(state.dimension.numeroTrabajadores?.toString() || "")
+  const [inputValue, setInputValue] = useState(state.dimension.trabajadores > 0 ? state.dimension.trabajadores.toString() : "")
 
-  useEffect(() => {
-    const num = parseInt(inputValue)
-    if (!isNaN(num) && num > 0) {
-      let umbral: "menos20" | "20mas" | "50mas" | "100mas"
-      if (num < 20) umbral = "menos20"
-      else if (num < 50) umbral = "20mas"
-      else if (num < 100) umbral = "50mas"
-      else umbral = "100mas"
-      
-      updateDimension({ numeroTrabajadores: num, umbral })
-    } else {
-      updateDimension({ numeroTrabajadores: null, umbral: null })
-    }
-  }, [inputValue, updateDimension])
+  // Calculate umbral from input value locally
+  const getUmbralFromValue = (value: string): "menos20" | "20mas" | "50mas" | "100mas" | "" => {
+    const num = parseInt(value)
+    if (isNaN(num) || num < 1) return ""
+    if (num < 20) return "menos20"
+    if (num < 50) return "20mas"
+    if (num < 100) return "50mas"
+    return "100mas"
+  }
+
+  const currentUmbral = getUmbralFromValue(inputValue)
+
+  const handleInputChange = (value: string) => {
+    setInputValue(value)
+    if (error) setError(null)
+  }
 
   const validate = () => {
-    if (!state.dimension.numeroTrabajadores || state.dimension.numeroTrabajadores < 1) {
-      setError("Ingresa el número de trabajadores")
+    const num = parseInt(inputValue)
+    if (isNaN(num) || num < 1) {
+      setError("Ingresa el numero de trabajadores")
       return false
     }
+    
+    // Only update context when validating to continue
+    const umbral = getUmbralFromValue(inputValue)
+    updateDimension({ trabajadores: num, umbral })
+    
     setError(null)
     return true
   }
 
-  const selectedUmbral = umbrales.find(u => u.id === state.dimension.umbral)
+  const selectedUmbral = umbrales.find(u => u.id === currentUmbral)
 
   return (
     <div className="pb-24">
@@ -105,14 +113,14 @@ export function StepDimension() {
                 Paso 2 de 6
               </p>
               <h2 className="font-serif text-2xl md:text-3xl font-bold text-primary">
-                Dimensión de la empresa
+                Dimension de la empresa
               </h2>
             </div>
           </div>
           
           {state.guidedMode && (
             <p className="text-muted-foreground leading-relaxed text-base pl-16">
-              El número de trabajadores determina qué estructura organizacional de SST 
+              El numero de trabajadores determina que estructura organizacional de SST 
               es obligatoria. Ingresa el total de trabajadores en planilla.
             </p>
           )}
@@ -122,14 +130,14 @@ export function StepDimension() {
         <div className="bg-card rounded-2xl border border-border p-8 shadow-sm mb-8">
           <div className="space-y-2.5 max-w-sm">
             <Label htmlFor="trabajadores" className="text-sm font-semibold text-foreground">
-              Número total de trabajadores <span className="text-destructive">*</span>
+              Numero total de trabajadores <span className="text-destructive">*</span>
             </Label>
             <Input
               id="trabajadores"
               type="number"
               min="1"
               value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
+              onChange={(e) => handleInputChange(e.target.value)}
               placeholder="Ej: 45"
               className={cn("h-14 text-xl font-semibold focus-visible:ring-gold", error ? "border-destructive" : "")}
             />
@@ -143,12 +151,12 @@ export function StepDimension() {
         <div className="mb-8">
           <h3 className="font-semibold text-foreground mb-5 flex items-center gap-2">
             <span className="h-1 w-6 bg-gold rounded-full" />
-            Umbrales legales según número de trabajadores
+            Umbrales legales segun numero de trabajadores
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {umbrales.map((umbral) => {
-              const isSelected = state.dimension.umbral === umbral.id
+              const isSelected = currentUmbral === umbral.id
               
               return (
                 <div
@@ -207,7 +215,7 @@ export function StepDimension() {
         {selectedUmbral && state.guidedMode && (
           <ContextualHelp type="observe">
             <p className="font-semibold text-foreground mb-2">
-              Con {state.dimension.numeroTrabajadores} trabajadores, la empresa:
+              Con {inputValue} trabajadores, la empresa:
             </p>
             <ul className="space-y-1.5">
               {selectedUmbral.requirements
@@ -225,7 +233,7 @@ export function StepDimension() {
         <ContextualHelp type="warning" className="mt-5">
           <p>
             Considera a todos los trabajadores en planilla, incluyendo personal a tiempo parcial. 
-            No incluyas practicantes ni personal tercerizado, pero sí personal destacado.
+            No incluyas practicantes ni personal tercerizado, pero si personal destacado.
           </p>
         </ContextualHelp>
       </div>

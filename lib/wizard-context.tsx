@@ -12,7 +12,7 @@ export interface CompanyInfo {
 
 export interface DimensionInfo {
   trabajadores: number
-  umbral: "menos20" | "20mas" | "50mas" | "100mas" | ""
+  umbral: "menos20" | "20mas" | "50mas" | "100mas" | "" | null
 }
 
 export interface SectorInfo {
