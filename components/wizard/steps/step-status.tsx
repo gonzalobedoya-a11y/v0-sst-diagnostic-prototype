@@ -3,237 +3,196 @@
 import { useWizard } from "@/lib/wizard-context"
 import { WizardNavigation } from "../wizard-navigation"
 import { ContextualHelp } from "../contextual-help"
-import { ClipboardCheck, Check, X, FileText, Users, FileSearch, Stethoscope } from "lucide-react"
+import { Check, X, HelpCircle, FileText, Users, ClipboardList, Stethoscope } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useState } from "react"
 
-interface StatusItem {
-  id: keyof typeof statusItems
-  name: string
-  description: string
-  howToVerify: string
-  commonError: string
-  icon: React.ElementType
-}
+const statusOptions = [
+  { value: "si" as const, label: "Si", icon: Check, color: "text-success border-success bg-success/10" },
+  { value: "no" as const, label: "No", icon: X, color: "text-destructive border-destructive bg-destructive/10" },
+  { value: "no_sabe" as const, label: "No estoy seguro", icon: HelpCircle, color: "text-muted-foreground border-border bg-muted" }
+]
 
-const statusItems: Record<string, StatusItem> = {
-  risst: {
-    id: "risst",
-    name: "Reglamento Interno de SST (RISST)",
-    description: "Documento que establece las normas y procedimientos de seguridad que deben cumplir todos los trabajadores de la empresa.",
-    howToVerify: "Solicita una copia del RISST vigente. Debe estar aprobado por el Comité/Supervisor SST y entregado a cada trabajador con cargo firmado.",
-    commonError: "Confundir el RISST con el Reglamento Interno de Trabajo (RIT). El RISST es específico de seguridad y salud.",
-    icon: FileText
+const statusItems = [
+  {
+    key: "risst" as const,
+    title: "Reglamento Interno de SST (RISST)",
+    description: "Documento que establece las normas de seguridad y salud internas de la empresa",
+    icon: FileText,
+    legalRef: "Ley 29783, Art. 34",
+    note: "Obligatorio para empresas con 20 o mas trabajadores"
   },
-  comiteOSupervisor: {
-    id: "comiteOSupervisor",
-    name: "Comité o Supervisor de SST",
-    description: "Órgano de vigilancia del sistema de gestión de SST. Puede ser un Comité (20+ trabajadores) o un Supervisor (menos de 20).",
-    howToVerify: "Solicita el acta de instalación del Comité o el acta de designación del Supervisor. Verifica que esté vigente (máximo 2 años).",
-    commonError: "Asumir que el comité está vigente sin verificar las fechas. La gestión del comité dura máximo 2 años.",
-    icon: Users
+  {
+    key: "comiteOSupervisor" as const,
+    title: "Comite o Supervisor de SST",
+    description: "Organo responsable de asesorar y vigilar el cumplimiento del SGSST",
+    icon: Users,
+    legalRef: "Ley 29783, Art. 29-30",
+    note: "Comite si tiene 20+ trabajadores, Supervisor si tiene menos de 20"
   },
-  iperc: {
-    id: "iperc",
-    name: "IPERC (Matriz de riesgos)",
-    description: "Identificación de Peligros, Evaluación de Riesgos y determinación de Controles. Es la base del sistema de gestión de SST.",
-    howToVerify: "Solicita la matriz IPERC actualizada. Debe incluir todos los puestos de trabajo y estar firmada por el responsable de SST.",
-    commonError: "Tener un IPERC genérico o desactualizado que no refleja los riesgos reales de la operación actual.",
-    icon: FileSearch
+  {
+    key: "iperc" as const,
+    title: "IPERC (Matriz de Riesgos)",
+    description: "Identificacion de Peligros, Evaluacion de Riesgos y medidas de Control",
+    icon: ClipboardList,
+    legalRef: "Ley 29783, Art. 57",
+    note: "Documento critico para cualquier empresa"
   },
-  examenesMedicos: {
-    id: "examenesMedicos",
-    name: "Exámenes médicos ocupacionales",
-    description: "Evaluaciones médicas periódicas para detectar efectos del trabajo en la salud de los trabajadores.",
-    howToVerify: "Solicita el programa de exámenes médicos y los certificados de aptitud de los trabajadores. Verifica que sean recientes.",
-    commonError: "Solo realizar exámenes de ingreso y omitir los periódicos y de retiro que también son obligatorios.",
-    icon: Stethoscope
+  {
+    key: "examenesMedicos" as const,
+    title: "Examenes Medicos Ocupacionales",
+    description: "Evaluaciones medicas de ingreso, periodicas y de retiro",
+    icon: Stethoscope,
+    legalRef: "Ley 29783, Art. 49",
+    note: "Obligatorios para todos los trabajadores"
   }
-}
+]
 
 export function StepStatus() {
-  const { state, updateExistingImplementation, generateDiagnostic } = useWizard()
-  const [error, setError] = useState<string | null>(null)
+  const { state, updateExistingImplementation, generateDiagnostic, nextStep, prevStep } = useWizard()
+  const { existingImplementation, guidedMode } = state
 
-  const items = Object.values(statusItems)
-  const implementation = state.existingImplementation
-
-  const handleChange = (id: string, value: "si" | "no") => {
-    updateExistingImplementation({ [id]: value })
-  }
-
-  const validate = () => {
-    const allAnswered = items.every(item => implementation[item.id as keyof typeof implementation] !== null)
-    if (!allAnswered) {
-      setError("Responde todas las preguntas sobre el estado actual")
-      return false
-    }
-    setError(null)
+  const handleNext = () => {
     generateDiagnostic()
-    return true
+    nextStep()
   }
-
-  const answeredCount = items.filter(item => implementation[item.id as keyof typeof implementation] !== null).length
 
   return (
-    <div className="pb-24">
-      <div className="mx-auto max-w-3xl px-6 py-8">
-        {/* Step header */}
-        <div className="mb-10">
-          <div className="flex items-center gap-4 mb-5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-secondary/10 text-blue-secondary shadow-sm">
-              <ClipboardCheck className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-gold-dark uppercase tracking-widest mb-0.5">
-                Paso 5 de 6
-              </p>
-              <h2 className="font-serif text-2xl md:text-3xl font-bold text-primary">
-                Estado actual de implementación
-              </h2>
-            </div>
-          </div>
+    <div className="space-y-8">
+      {/* Step Header */}
+      <div className="text-center space-y-3">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-gold/10 text-gold-dark rounded-full text-sm font-medium">
+          <span>Paso 5 de 6</span>
+        </div>
+        <h2 className="text-3xl font-serif font-semibold text-primary tracking-tight">
+          Estado Actual de Implementacion
+        </h2>
+        <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+          Indique que elementos de SST tiene actualmente implementados en su empresa
+        </p>
+      </div>
+
+      {guidedMode && (
+        <ContextualHelp
+          type="tip"
+          title="Por que es importante"
+          message="Conocer su estado actual nos permite identificar las brechas criticas y priorizar las acciones de implementacion segun su nivel de riesgo."
+        />
+      )}
+
+      {/* Status Items */}
+      <div className="space-y-6">
+        {statusItems.map((item) => {
+          const Icon = item.icon
+          const currentValue = existingImplementation[item.key]
           
-          {state.guidedMode && (
-            <p className="text-muted-foreground leading-relaxed text-base pl-16">
-              Indica qué elementos del SGSST ya tiene implementados la empresa. 
-              Esto nos permite identificar brechas y priorizar la implementación.
-            </p>
-          )}
-        </div>
-
-        {/* Progress indicator */}
-        <div className="mb-8 bg-card rounded-xl border border-border p-4">
-          <div className="flex items-center gap-3 text-sm">
-            <span className="font-semibold text-foreground">{answeredCount} de {items.length}</span>
-            <span className="text-muted-foreground">respondidas</span>
-            <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gold transition-all rounded-full"
-                style={{ width: `${(answeredCount / items.length) * 100}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {error && (
-          <div className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive text-sm font-medium">
-            {error}
-          </div>
-        )}
-
-        {/* Status items */}
-        <div className="space-y-5 mb-8">
-          {items.map((item) => {
-            const Icon = item.icon
-            const value = implementation[item.id as keyof typeof implementation]
-            
-            return (
-              <div
-                key={item.id}
-                className={cn(
-                  "rounded-2xl border-2 overflow-hidden transition-all",
-                  value === "si" 
-                    ? "border-success bg-success/5 shadow-md ring-2 ring-success/20" 
-                    : value === "no"
-                    ? "border-destructive/50 bg-destructive/5"
-                    : "border-border bg-card"
-                )}
-              >
-                <div className="p-5">
-                  {/* Header */}
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className={cn(
-                      "flex h-14 w-14 items-center justify-center rounded-xl shrink-0 transition-all",
-                      value === "si" 
-                        ? "bg-success/20 text-success" 
-                        : value === "no"
-                        ? "bg-destructive/20 text-destructive"
-                        : "bg-blue-secondary/10 text-blue-secondary"
-                    )}>
-                      <Icon className="h-7 w-7" />
+          return (
+            <div
+              key={item.key}
+              className="bg-card rounded-2xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+                {/* Item Info */}
+                <div className="flex-1 space-y-3">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-primary" />
                     </div>
-                    
                     <div className="flex-1">
-                      <h4 className="font-semibold text-foreground text-base mb-1.5">
-                        ¿Tiene {item.name}?
-                      </h4>
-                      {state.guidedMode && (
-                        <p className="text-sm text-muted-foreground leading-relaxed">
-                          {item.description}
-                        </p>
+                      <h3 className="text-lg font-semibold text-primary">
+                        {item.title}
+                      </h3>
+                      <p className="text-muted-foreground mt-1">
+                        {item.description}
+                      </p>
+                      {guidedMode && (
+                        <div className="flex flex-wrap gap-3 mt-3">
+                          <span className="inline-flex items-center px-2.5 py-1 bg-blue-secondary/10 text-blue-secondary rounded-md text-xs font-mono">
+                            {item.legalRef}
+                          </span>
+                          <span className="text-xs text-muted-foreground italic">
+                            {item.note}
+                          </span>
+                        </div>
                       )}
                     </div>
-
-                    {/* Selection buttons */}
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleChange(item.id, "si")}
-                        className={cn(
-                          "flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all",
-                          value === "si"
-                            ? "border-success bg-success text-success-foreground shadow-sm"
-                            : "border-border bg-card text-muted-foreground hover:border-success/50 hover:bg-success/5"
-                        )}
-                      >
-                        <Check className="h-4 w-4" />
-                        <span className="hidden sm:inline">Sí tiene</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleChange(item.id, "no")}
-                        className={cn(
-                          "flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all",
-                          value === "no"
-                            ? "border-destructive bg-destructive text-destructive-foreground shadow-sm"
-                            : "border-border bg-card text-muted-foreground hover:border-destructive/50 hover:bg-destructive/5"
-                        )}
-                      >
-                        <X className="h-4 w-4" />
-                        <span className="hidden sm:inline">No tiene</span>
-                      </button>
-                    </div>
                   </div>
-
-                  {/* Expanded details */}
-                  {state.guidedMode && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-border">
-                      <div className="bg-blue-secondary/5 rounded-xl p-4">
-                        <p className="text-xs font-semibold text-blue-secondary uppercase tracking-wide mb-1.5">
-                          Cómo verificarlo
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {item.howToVerify}
-                        </p>
-                      </div>
-                      <div className="bg-destructive/5 rounded-xl p-4">
-                        <p className="text-xs font-semibold text-destructive uppercase tracking-wide mb-1.5">
-                          Error común
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {item.commonError}
-                        </p>
-                      </div>
-                    </div>
-                  )}
                 </div>
+
+                {/* Options */}
+                <div className="flex gap-3 lg:flex-shrink-0">
+                  {statusOptions.map((option) => {
+                    const OptionIcon = option.icon
+                    const isSelected = currentValue === option.value
+                    
+                    return (
+                      <button
+                        key={option.value}
+                        onClick={() => updateExistingImplementation({ [item.key]: option.value })}
+                        className={cn(
+                          "flex flex-col items-center justify-center px-4 py-3 rounded-xl border-2 transition-all min-w-[90px]",
+                          isSelected
+                            ? option.color
+                            : "border-border bg-card hover:border-muted-foreground/30 hover:bg-muted/50"
+                        )}
+                      >
+                        <OptionIcon className={cn(
+                          "w-5 h-5 mb-1.5",
+                          isSelected ? "" : "text-muted-foreground"
+                        )} />
+                        <span className={cn(
+                          "text-sm font-medium",
+                          isSelected ? "" : "text-muted-foreground"
+                        )}>
+                          {option.label}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Summary */}
+      <div className="bg-muted/50 rounded-2xl border border-border p-6">
+        <h4 className="font-semibold text-primary mb-4">Resumen de respuestas</h4>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {statusItems.map((item) => {
+            const value = existingImplementation[item.key]
+            const option = statusOptions.find(o => o.value === value)
+            const OptionIcon = option?.icon || HelpCircle
+            
+            return (
+              <div key={item.key} className="text-center">
+                <div className={cn(
+                  "w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center",
+                  value === "si" ? "bg-success/20 text-success" :
+                  value === "no" ? "bg-destructive/20 text-destructive" :
+                  "bg-muted text-muted-foreground"
+                )}>
+                  <OptionIcon className="w-5 h-5" />
+                </div>
+                <p className="text-xs text-muted-foreground line-clamp-2">{item.title}</p>
               </div>
             )
           })}
         </div>
-
-        <ContextualHelp type="tip">
-          <p>
-            No te conformes con respuestas verbales. Solicita siempre evidencia documental: 
-            actas, registros firmados, constancias de entrega o certificados vigentes.
-          </p>
-        </ContextualHelp>
       </div>
 
-      <WizardNavigation 
-        onNext={validate} 
-        nextLabel="Generar diagnóstico"
+      {guidedMode && (
+        <ContextualHelp
+          type="warning"
+          title="Siguiente paso"
+          message="Al continuar, generaremos su diagnostico personalizado con los documentos requeridos, reglas aplicables y brechas criticas identificadas."
+        />
+      )}
+
+      <WizardNavigation
+        onNext={handleNext}
+        onPrev={prevStep}
+        nextLabel="Generar Diagnostico"
       />
     </div>
   )
