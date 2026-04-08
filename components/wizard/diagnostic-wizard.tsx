@@ -3,6 +3,7 @@
 import { WizardProvider, useWizard } from "@/lib/wizard-context"
 import { WizardHeader } from "./wizard-header"
 import { WizardStepper } from "./wizard-stepper"
+import { WizardNavigation } from "./wizard-navigation"
 import { StepWelcome } from "./steps/step-welcome"
 import { StepCompany } from "./steps/step-company"
 import { StepDimension } from "./steps/step-dimension"
@@ -35,17 +36,24 @@ function WizardContent() {
     }
   }
 
+  // Welcome screen has its own layout
   if (state.currentStep === 0) {
     return renderStep()
   }
 
+  // Diagnostic results has its own layout
+  if (state.currentStep === 6) {
+    return renderStep()
+  }
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <WizardHeader />
       <WizardStepper />
-      <main className="flex-1">
+      <main className="flex-1 pb-24">
         {renderStep()}
       </main>
+      <WizardNavigation />
     </div>
   )
 }
