@@ -131,7 +131,7 @@ export function StepWelcome() {
       {/* Footer */}
       <footer className="border-t border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 py-5">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 relative">
             <p className="text-sm text-muted-foreground">
               Preparado para <span className="font-semibold text-primary">SUNAFIL</span> y auditorías de cumplimiento legal
             </p>
@@ -140,6 +140,7 @@ export function StepWelcome() {
               <span>•</span>
               <span className="font-mono">DS 005-2012-TR</span>
             </div>
+            <span className="text-xs text-muted-foreground/60 absolute bottom-1 right-6">v1.0</span>
           </div>
         </div>
       </footer>
