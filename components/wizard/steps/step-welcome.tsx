@@ -139,6 +139,8 @@ export function StepWelcome() {
               <span className="font-mono">Ley 29783</span>
               <span>•</span>
               <span className="font-mono">DS 005-2012-TR</span>
+              <span>•</span>
+              <span className="text-xs text-muted-foreground/60">v1.0</span>
             </div>
           </div>
         </div>
